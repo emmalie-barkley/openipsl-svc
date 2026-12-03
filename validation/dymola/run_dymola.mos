@@ -1,5 +1,7 @@
 // Dymola: simulate and linearize both SVC SMIB tests and write the results next to this script.
-// Before running it, set the two paths below, then in Dymola: File > Run Script, pick this file.
+// Before running it, set the two paths below, with FORWARD slashes (C:/Users/...): a backslash starts an
+// escape sequence in a Modelica string. Then in Dymola: File > Run Script, pick this file.
+// Works with OpenIPSL 3.1.0 or later.
 // Output (in validation/dymola/results): svc1_td.csv, svc2_td.csv (trajectories) and svc1_A.csv,
 // svc2_A.csv (state matrices at t = 0), with the state names in svc1_states.txt, svc2_states.txt.
 

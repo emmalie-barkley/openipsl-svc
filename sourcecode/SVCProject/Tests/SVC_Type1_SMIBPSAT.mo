@@ -1,6 +1,6 @@
 within SVCProject.Tests;
 model SVC_Type1_SMIBPSAT "SMIB system to test the PSAT SVC type 1 at bus SHUNT"
-  extends OpenIPSL.Tests.BaseClasses.SMIBPSAT(
+  extends SVCProject.BaseClasses.SMIBPSAT(
     pwLine1(t1=6, t2=8),
     GEN1(angle_0=0.0704921936685261),
     load(v_0=0.994015188619077, angle_0=-0.0100321741951427),
@@ -58,7 +58,7 @@ equation
   annotation (experiment(StopTime=20, Tolerance=1e-06),
     Documentation(info="<html>
 <p>The PSAT SVC type 1 at bus <code>SHUNT</code> of
-<a href=\"modelica://OpenIPSL.Tests.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, a classical machine at <code>GEN1</code>.
+<a href=\"modelica://SVCProject.BaseClasses.SMIBPSAT\">SMIBPSAT</a>, a classical machine at <code>GEN1</code>.
 The operating point is the one of the PSAT STATCOM unit test: PSAT's power flow holds bus <code>SHUNT</code> at
 1 pu with a PV generator of zero active power, which delivers 6.0099 Mvar, and the SVC replaces it.</p>
 <p>Disturbances: the fault at bus <code>FAULT</code> from 2 s to 2.15 s, the line <code>LOAD - SHUNT</code> opened

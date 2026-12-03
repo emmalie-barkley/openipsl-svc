@@ -36,7 +36,7 @@ model SVC_Type1 "Static VAR Compensator, PSAT type 1: lag regulator on the equiv
   OpenIPSL.Types.PerUnit b_SVC "Equivalent susceptance, positive capacitive (system base)";
   OpenIPSL.Types.PerUnit Q "Reactive power injected into the network (system base)";
 
-  OpenIPSL.NonElectrical.Continuous.LagLimWindupGuard regulator(
+  SVCProject.BaseClasses.LagLimWindupGuard regulator(
     K=Kr,
     T=Tr,
     y_start=b_0,
