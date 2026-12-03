@@ -70,10 +70,32 @@ Tables: `results/svc{1,2}_eigs_psat_vs_openmodelica.csv`.
   voltage regulator at a bus this close to the infinite bus adds almost no damping. Damping that mode would take a
   supplementary signal (a POD on `v_POD`), which is a good point for the relational discussion.
 
-## Still to do
+## Results (Dymola)
 
-- Run `dymola/run_dymola.mos` in Dymola, then compare with
-  `python compare.py results/psat/svc1_smib_mdl_td.csv dymola/results/svc1_td.csv 1 results/svc1_psat_vs_dymola`
-  and
-  `python compare_eigs.py table results/psat/svc1_smib_mdl_eig.csv dymola/results/svc1_A.csv results/svc1_eigs_psat_vs_dymola.csv`
-  (and the same for type 2).
+emma ran `dymola/run_dymola.mos` with OpenIPSL `master`. The raw output is in `dymola/results/`, and the comparison
+was made with the same scripts and the same 20 ms guard as for OpenModelica:
+
+```
+python compare.py results/psat/svc1_smib_mdl_td.csv dymola/results/svc1_td.csv 1 results/svc1_psat_vs_dymola
+python compare_eigs.py table results/psat/svc1_smib_mdl_eig.csv dymola/results/svc1_A.csv results/svc1_eigs_psat_vs_dymola.csv
+```
+
+(and the same for type 2).
+
+| Signal | Type 1 max | Type 1 RMS | Type 2 max | Type 2 RMS |
+|---|---|---|---|---|
+| SHUNT voltage [pu] | 3.3e-4 | 8.2e-6 | 4.7e-4 | 1.5e-5 |
+| SVC reactive power [pu] | 4.5e-3 | 1.1e-4 | 5.1e-3 | 2.0e-4 |
+| SVC susceptance [pu] | 4.8e-3 | 1.2e-4 | 5.4e-3 | 2.2e-4 |
+| Firing angle [rad] | - | - | 4.5e-3 | 1.8e-4 |
+| Machine speed [pu] | 4.9e-6 | 1.7e-6 | 1.4e-6 | 4.0e-7 |
+| Machine angle [rad] | 2.4e-4 | 8.7e-5 | 6.9e-5 | 2.0e-5 |
+
+Eigenvalues: every Dymola eigenvalue is within 2e-6 of PSAT's
+(`results/svc{1,2}_eigs_psat_vs_dymola.csv`). Dymola's state matrix has the same states as OpenModelica's:
+`machine.delta`, `machine.w` and `svc.regulator.state` for type 1, plus `svc.vM` and `svc.alpha` for type 2.
+
+**Summary.** PSAT, OpenModelica and Dymola agree. The voltage differs by less than 5e-4 pu and the eigenvalues
+by less than 2e-6 for both SVC types. The SVC's own variables differ most (up to 5e-3 pu) in the few tens of
+milliseconds after a switching instant, where PSAT's fixed 1 ms step puts the event up to one step later than
+the Modelica tools do.
