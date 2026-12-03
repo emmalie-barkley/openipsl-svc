@@ -1,0 +1,7 @@
+signal,psat,modelica,max_abs_error,rms_error
+SHUNT voltage [pu],V_SHUNT,SHUNT.v,3.302e-04,8.161e-06
+SVC reactive power [pu],Q_svc,svc.Q,4.538e-03,1.132e-04
+SVC susceptance [pu],b_svc,svc.b_SVC,4.784e-03,1.170e-04
+b_SVC state [pu],state1,svc.regulator.state,4.784e-03,1.170e-04
+Machine speed [pu],omega,machine.w,4.860e-06,1.746e-06
+Machine angle [rad],delta,machine.delta,2.435e-04,8.697e-05
