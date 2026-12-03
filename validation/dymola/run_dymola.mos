@@ -1,0 +1,37 @@
+// Dymola: simulate and linearize both SVC SMIB tests and write the results next to this script.
+// Before running it, set the two paths below, then in Dymola: File > Run Script, pick this file.
+// Output (in validation/dymola/results): svc1_td.csv, svc2_td.csv (trajectories) and svc1_A.csv,
+// svc2_A.csv (state matrices at t = 0), with the state names in svc1_states.txt, svc2_states.txt.
+
+openipslPackage := "C:/path/to/OpenIPSL/OpenIPSL/package.mo";
+repoRoot := "C:/path/to/openipsl-svc";
+
+openModel(openipslPackage, changeDirectory=false);
+openModel(repoRoot + "/sourcecode/SVCProject/package.mo", changeDirectory=false);
+outDir := repoRoot + "/validation/dymola/results";
+Modelica.Utilities.Files.createDirectory(outDir);
+cd(outDir);
+Advanced.StoreProtectedVariables := false;
+
+vars1 := {"Time", "SHUNT.v", "svc.Q", "svc.b_SVC", "svc.regulator.state", "machine.w", "machine.delta"};
+vars2 := {"Time", "SHUNT.v", "svc.Q", "svc.b_SVC", "svc.alpha", "svc.vM", "machine.w", "machine.delta"};
+
+simulateModel("SVCProject.Tests.SVC_Type1_SMIBPSAT", stopTime=20, numberOfIntervals=20000, tolerance=1e-6, method="Dassl", resultFile="svc1_dymola");
+DataFiles.convertMATtoCSV("svc1_dymola.mat", vars1, "svc1_td.csv");
+simulateModel("SVCProject.Tests.SVC_Type2_SMIBPSAT", stopTime=20, numberOfIntervals=20000, tolerance=1e-6, method="Dassl", resultFile="svc2_dymola");
+DataFiles.convertMATtoCSV("svc2_dymola.mat", vars2, "svc2_td.csv");
+
+for k in 1:2 loop
+  modelName := if k == 1 then "SVCProject.Tests.SVC_Type1_SMIBPSAT" else "SVCProject.Tests.SVC_Type2_SMIBPSAT";
+  linearizeModel(modelName, startTime=0, stopTime=0, resultFile="dslin");
+  nx := integer(readMatrix("dslin.mat", "nx", 1, 1));
+  sz := readMatrixSize("dslin.mat", "ABCD");
+  ABCD := readMatrix("dslin.mat", "ABCD", sz[1], sz[2]);
+  A := ABCD[1:nx[1, 1], 1:nx[1, 1]];
+  DataFiles.writeCSVmatrix("svc" + String(k) + "_A.csv", fill("", nx[1, 1]), A, ",");
+  names := readStringMatrix("dslin.mat", "xuyName", sz[1]);
+  Modelica.Utilities.Files.removeFile("svc" + String(k) + "_states.txt");
+  for i in 1:nx[1, 1] loop
+    Modelica.Utilities.Streams.print(names[i], "svc" + String(k) + "_states.txt");
+  end for;
+end for;
