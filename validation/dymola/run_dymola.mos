@@ -1,7 +1,8 @@
 // Dymola: simulate and linearize both SVC SMIB tests and write the results next to this script.
 // Before running it, set the two paths below, then in Dymola: File > Run Script, pick this file.
-// Output (in validation/dymola/results): svc1_td.csv, svc2_td.csv (trajectories) and svc1_A.csv,
-// svc2_A.csv (state matrices at t = 0), with the state names in svc1_states.txt, svc2_states.txt.
+// Output (in validation/dymola/results): svc1_td.csv, svc2_td.csv, svc2bd_td.csv (trajectories) and svc1_A.csv,
+// svc2_A.csv, svc3_A.csv (state matrices at t = 0), with the state names in svc1_states.txt, svc2_states.txt,
+// svc3_states.txt. "svc2bd" and "svc3" are the block-diagram type 2, SVC_Type2_BlockDiagram_SMIBPSAT.
 
 openipslPackage := "C:/path/to/OpenIPSL/OpenIPSL/package.mo";
 repoRoot := "C:/path/to/openipsl-svc";
@@ -20,9 +21,11 @@ simulateModel("SVCProject.Tests.SVC_Type1_SMIBPSAT", stopTime=20, numberOfInterv
 DataFiles.convertMATtoCSV("svc1_dymola.mat", vars1, "svc1_td.csv");
 simulateModel("SVCProject.Tests.SVC_Type2_SMIBPSAT", stopTime=20, numberOfIntervals=20000, tolerance=1e-6, method="Dassl", resultFile="svc2_dymola");
 DataFiles.convertMATtoCSV("svc2_dymola.mat", vars2, "svc2_td.csv");
+simulateModel("SVCProject.Tests.SVC_Type2_BlockDiagram_SMIBPSAT", stopTime=20, numberOfIntervals=20000, tolerance=1e-6, method="Dassl", resultFile="svc2bd_dymola");
+DataFiles.convertMATtoCSV("svc2bd_dymola.mat", vars2, "svc2bd_td.csv");
 
-for k in 1:2 loop
-  modelName := if k == 1 then "SVCProject.Tests.SVC_Type1_SMIBPSAT" else "SVCProject.Tests.SVC_Type2_SMIBPSAT";
+for k in 1:3 loop
+  modelName := if k == 1 then "SVCProject.Tests.SVC_Type1_SMIBPSAT" elseif k == 2 then "SVCProject.Tests.SVC_Type2_SMIBPSAT" else "SVCProject.Tests.SVC_Type2_BlockDiagram_SMIBPSAT";
   linearizeModel(modelName, startTime=0, stopTime=0, resultFile="dslin");
   nx := integer(readMatrix("dslin.mat", "nx", 1, 1));
   sz := readMatrixSize("dslin.mat", "ABCD");

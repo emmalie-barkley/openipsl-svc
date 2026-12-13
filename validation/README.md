@@ -13,6 +13,7 @@ analysis, on the same SMIB network and operating point.
 | Sweep of the regulator gain and time constant (eigenvalues) | `psat/sweep_psat_svc.m` |
 | Trajectory comparison (plots, error table) | `compare.py` |
 | Eigenvalue comparison and root-locus plot | `compare_eigs.py` |
+| Error plots against time (vs PSAT, and block-diagram vs original type 2) | `error_plots.py` |
 | Dymola: simulate, export CSV, linearize | `dymola/run_dymola.mos` |
 
 PSAT ran in GNU Octave 10.3 with the Octave build of the corrected PSAT 2.1.11 (`ALSETLab/psat`, folder `psat-oct`).
@@ -99,3 +100,48 @@ Eigenvalues: every Dymola eigenvalue is within 2e-6 of PSAT's
 by less than 2e-6 for both SVC types. The SVC's own variables differ most (up to 5e-3 pu) in the few tens of
 milliseconds after a switching instant, where PSAT's fixed 1 ms step puts the event up to one step later than
 the Modelica tools do.
+
+## Error plots
+
+`error_plots.py` draws the absolute error of every signal against time on a logarithmic axis, for the report.
+
+```
+python error_plots.py psat 1 results/psat/svc1_smib_mdl_td.csv results/svc1_error_vs_psat.png OpenModelica=results/openmodelica/svc1_td.csv Dymola=dymola/results/svc1_td.csv
+python error_plots.py psat 2 results/psat/svc2_smib_mdl_td.csv results/svc2_error_vs_psat.png OpenModelica=results/openmodelica/svc2_td.csv Dymola=dymola/results/svc2_td.csv
+python error_plots.py pair results/openmodelica/svc2_td.csv results/openmodelica/svc2bd_td.csv results/svc2bd_vs_svc2
+```
+
+- `results/svc1_error_vs_psat.png`, `results/svc2_error_vs_psat.png`: |OpenModelica - PSAT| and |Dymola - PSAT|.
+  The grey bands are the 20 ms windows around the switching instants that the error tables leave out. The spikes
+  in them reach 0.1-0.3 pu for the voltage: PSAT and the Modelica tools switch up to one 1 ms step apart, so for
+  that step one of them is still pre-fault and the other post-fault. Outside the bands the error is 1e-6 to 1e-4
+  and decays after each event; the machine angle error grows slowly (to about 2e-4 rad) because the 1 Hz mode is
+  lightly damped and a small phase difference accumulates. The flat Dymola floor near 1e-8 is the single-precision
+  CSV export of Dymola's result file.
+- `results/svc2bd_vs_svc2.png`, `results/svc2bd_vs_svc2_errors.csv`: |SVC_Type2_BlockDiagram - SVC_Type2|.
+
+## Block-diagram type 2 (`SVC_Type2_BlockDiagram`)
+
+The same type 2 SVC built from blocks in the diagram layer: `Modelica.Blocks.Continuous.FirstOrder` for the
+measurement, `Add3` for the summing junction, `SVCProject.Models.Controls.AlphaRegulator` (the lead-lag
+`K (T1 s + 1)/(T2 s + Kd)` with non-windup limits) and `TCRFCSusceptance`. Checked in OpenModelica 1.27.2 with
+OpenIPSL master:
+
+| Check | Result |
+|---|---|
+| Time domain, block diagram vs original type 2 (same test, tolerance 1e-6) | largest difference 1.5e-9 rad (machine angle), 3e-10 on alpha, Q and b_SVC, 2e-11 pu on the voltage |
+| Time domain, block diagram vs PSAT | same as the original: voltage 4.7e-4 pu max, 1.5e-5 RMS (`results/svc2bd_psat_vs_openmodelica.png`) |
+| Eigenvalues, block diagram vs PSAT | within 1.2e-6 (`results/svc2bd_eigs_psat_vs_openmodelica.csv`); the states are `svc.measurement.y` and `svc.regulator.alpha` |
+| Lead term active (`svc.T1 = 0.05` in both models, not part of the committed results) | same trajectories to 5e-5 at tolerance 1e-6 and to 7e-7 at tolerance 1e-9, so the difference is the solver's |
+
+The test case uses `T1 = 0` (PSAT's default), so the lead term is not exercised by the committed results; the
+`T1 = 0.05` run checks that the block's `der(u)` gives PSAT's `K T1/(T2 Tm) (vM - Km v)` term.
+
+Commands:
+
+```
+python compare.py results/psat/svc2_smib_mdl_td.csv results/openmodelica/svc2bd_td.csv 2 results/svc2bd_psat_vs_openmodelica
+python compare_eigs.py table results/psat/svc2_smib_mdl_eig.csv results/openmodelica/svc2bd_A.csv results/svc2bd_eigs_psat_vs_openmodelica.csv
+```
+
+`dymola/run_dymola.mos` now also simulates and linearizes the block-diagram test (`svc2bd_td.csv`, `svc3_A.csv`).

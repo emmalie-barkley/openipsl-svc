@@ -1,0 +1,8 @@
+signal,variable,max_abs_difference,rms_difference
+SHUNT voltage [pu],SHUNT.v,2.321e-11,6.839e-12
+SVC reactive power [pu],svc.Q,3.048e-10,8.392e-11
+SVC susceptance [pu],svc.b_SVC,3.048e-10,8.379e-11
+Firing angle alpha [rad],svc.alpha,3.081e-10,8.369e-11
+Measured voltage vM [pu],svc.vM,2.315e-11,6.838e-12
+Machine speed [pu],machine.w,2.970e-11,1.306e-11
+Machine angle [rad],machine.delta,1.490e-09,6.625e-10
