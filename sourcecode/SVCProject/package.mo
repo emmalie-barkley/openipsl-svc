@@ -11,6 +11,9 @@ chapter 20.1, and the source code of <code>@SVclass</code>) on top of OpenIPSL:<
 equivalent susceptance.</li>
 <li><a href=\"modelica://SVCProject.Models.SVC_Type2\">SVC_Type2</a>: a thyristor-controlled reactor with fixed
 capacitor (TCR-FC), whose regulator acts on the firing angle.</li>
+<li><a href=\"modelica://SVCProject.Models.SVC_Type2_BlockDiagram\">SVC_Type2_BlockDiagram</a>: the same type 2
+built from blocks in the diagram layer, with the firing-angle regulator as the reusable block
+<a href=\"modelica://SVCProject.Models.Controls.AlphaRegulator\">Controls.AlphaRegulator</a>.</li>
 </ul>
 <p>The tests in <a href=\"modelica://SVCProject.Tests\">Tests</a> place each SVC at bus <code>SHUNT</code> of
 <code>OpenIPSL.Tests.BaseClasses.SMIBPSAT</code>, the network of the PSAT unit tests for shunt devices.</p>
